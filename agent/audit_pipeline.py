@@ -97,8 +97,20 @@ def audit_voyage(voyage_id, voyage, do_settle=True, contract_override=None):
 
     # --- Verdict — always resolved autonomously, never held for a human ---
     penalty = receipt["total_penalty_usd"]
+    despatch = receipt.get("total_despatch_usd", 0)
     if penalty <= 0:
-        result["verdict"] = {"type": "none", "amount_usd": 0, "settled": True}
+        if despatch > 0:
+            result["verdict"] = {
+                "type": "despatch",
+                "amount_usd": despatch,
+                "saved_hours": receipt["saved_time_hours"],
+                "refund_to_charterer": voyage["escrow"]["deposit"],
+                "freight_to_owner": voyage["escrow"]["freight"],
+                "settled": True,
+                "note": "Despatch is paid by the shipowner directly, not funded from this escrow.",
+            }
+        else:
+            result["verdict"] = {"type": "none", "amount_usd": 0, "settled": True}
         return result
 
     # capped at deposit
@@ -117,9 +129,18 @@ def audit_voyage(voyage_id, voyage, do_settle=True, contract_override=None):
     result["verdict"] = {**base_verdict, "type": "demurrage", "settled": True}
 
     # --- Step 3: settle on-chain ---
+    # The hash folds in every stage of the audit trail — the parsed contract, all six
+    # gathered evidence sources, every agent's vote, and the final receipt — so the
+    # on-chain record proves the whole decision, not just its dollar amount.
     if do_settle:
-        evidence = {"contract": contract, "ais_port_log": voyage["ais_port_log"], "receipt": receipt}
-        tx = settle_on_chain(voyage_id, receipt, evidence)
+        onchain_evidence = {
+            "contract": contract,
+            "ais_port_log": voyage["ais_port_log"],
+            "evidence_sources": evidence["sources"],
+            "agent_votes": reasoning,
+            "receipt": receipt,
+        }
+        tx = settle_on_chain(voyage_id, receipt, onchain_evidence)
         result["settlement"] = tx
         steps.append({"name": "settle", "output": tx})
 
