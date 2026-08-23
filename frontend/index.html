@@ -1437,6 +1437,27 @@ function reprojectRobinson(image){
       dst[di]=src[si]; dst[di+1]=src[si+1]; dst[di+2]=src[si+2]; dst[di+3]=255;
     }
   }
+  // Robinson images end at an antialiased white outline. On a sphere those two
+  // image edges meet at the international date line (east of Japan), turning
+  // the outline into a bright vertical seam. Feather only the outer 8 texels
+  // toward a shared colour sampled just inside each edge, keeping the rest of
+  // the map untouched while making u=0 and u=1 exactly continuous.
+  const seamFeather=8;
+  for(let y=0;y<out.height;y++){
+    const leftBase=(y*out.width+seamFeather)*4;
+    const rightBase=(y*out.width+(out.width-1-seamFeather))*4;
+    for(let offset=0;offset<seamFeather;offset++){
+      const left=(y*out.width+offset)*4;
+      const right=(y*out.width+(out.width-1-offset))*4;
+      const blend=offset/seamFeather;
+      for(let channel=0;channel<3;channel++){
+        const seam=(dst[leftBase+channel]+dst[rightBase+channel])*.5;
+        dst[left+channel]=Math.round(seam+(dst[leftBase+channel]-seam)*blend);
+        dst[right+channel]=Math.round(seam+(dst[rightBase+channel]-seam)*blend);
+      }
+      dst[left+3]=255; dst[right+3]=255;
+    }
+  }
   outCtx.putImageData(frame,0,0); return out;
 }
 
