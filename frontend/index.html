@@ -360,37 +360,53 @@
   .s-review{background:var(--gold-soft);color:var(--gold)}
   .s-loading{background:var(--surface-2);color:var(--faint)}
 
-  /* Map */
+  /* Interactive globe */
   .map-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px;flex-wrap:wrap}
   .map-title{font-family:var(--display);font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.2px}
   .map-sub{font-size:13px;color:var(--muted);margin-top:4px}
   .legend{display:flex;gap:14px;flex-wrap:wrap;font:500 11px var(--sans);color:var(--muted)}
   .legend span{display:flex;align-items:center;gap:6px}
   .legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
-  .map{position:relative;width:100%;aspect-ratio:2400/1174;border:1px solid var(--line);border-radius:var(--r-lg);
-    box-shadow:var(--shadow-sm);overflow:hidden;background:#0B2440;touch-action:none;cursor:grab}
+  .map{position:relative;width:100%;aspect-ratio:16/10;min-height:360px;border:1px solid var(--line);border-radius:var(--r-lg);
+    box-shadow:var(--shadow-sm);overflow:hidden;isolation:isolate;touch-action:none;cursor:grab;
+    background:radial-gradient(circle at 50% 48%,rgba(49,123,187,.24),transparent 36%),
+      radial-gradient(circle at 18% 12%,rgba(91,155,240,.18),transparent 30%),
+      linear-gradient(145deg,#071321,#0A2035 56%,#081522)}
   .map.dragging{cursor:grabbing}
-  .map-canvas{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform}
-  .map-img{position:absolute;inset:0;background-image:url('images/map.jpg');background-size:100% 100%;background-repeat:no-repeat;background-position:center}
-  .map-pins{position:absolute;inset:0}
+  .globe-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+  .map-pins{position:absolute;inset:0;z-index:2;pointer-events:none}
+  .map-help{position:absolute;left:14px;bottom:14px;z-index:3;display:flex;align-items:center;gap:8px;
+    padding:7px 10px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:rgba(5,16,29,.58);
+    color:rgba(255,255,255,.78);font:550 10.5px var(--mono);backdrop-filter:blur(8px);pointer-events:none}
+  .map-help svg{width:14px;height:14px;flex:0 0 auto;color:#8DBAF0}
   .map-controls{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:6px;background:var(--surface);
-    border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:var(--shadow);z-index:2}
+    border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:var(--shadow);z-index:4}
   .mz{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font:700 18px var(--sans);color:var(--ink);
     background:var(--surface-2);border:1px solid transparent;transition:background .15s,border-color .15s}
   .mz:hover{background:var(--surface-3);border-color:var(--line-strong)}
   .mz:active{transform:translateY(1px)}
   .mz-level{min-width:46px;text-align:center;font:600 11px var(--mono);color:var(--muted)}
   .mz-reset{width:auto;padding:0 12px;font:600 12px var(--sans);color:var(--muted)}
-  .gp{position:absolute;transform:translate(-50%,-50%) scale(var(--pinScale,1));cursor:pointer;border:none;background:none;padding:0;text-align:center;line-height:1}
-  .gp .dot{display:block;width:9px;height:9px;border-radius:50%;background:var(--accent);color:var(--accent);margin:0 auto;position:relative;transition:transform .15s}
+  .gp{position:absolute;width:0;height:0;cursor:pointer;border:none;background:none;padding:0;text-align:center;
+    line-height:1;overflow:visible;pointer-events:auto;will-change:left,top,opacity;transition:opacity .14s ease}
+  .gp[aria-hidden="true"]{pointer-events:none}
+  .gp::before{content:'';position:absolute;left:0;top:0;width:var(--leader-length,0);height:1px;z-index:0;
+    transform-origin:0 50%;transform:rotate(var(--leader-angle,0deg));background:rgba(255,255,255,.52);pointer-events:none}
+  .gp .dot{position:absolute;left:0;top:0;display:block;width:9px;height:9px;border:0;border-radius:50%;background:var(--accent);
+    color:var(--accent);margin:0;z-index:2;transform:translate(-50%,-50%);transition:transform .15s}
   .gp .dot::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px solid currentColor;opacity:.8;animation:gppulse 2.8s ease-out infinite}
-  .gp:hover .dot{transform:scale(1.4)}
+  .gp:hover .dot{transform:translate(-50%,-50%) scale(1.4)}
+  .gp:focus-visible{outline:none}
+  .gp:focus-visible .dot{box-shadow:0 0 0 3px rgba(255,255,255,.88),0 0 0 5px var(--accent)}
   @keyframes gppulse{0%{transform:scale(.45);opacity:.9}70%{transform:scale(2);opacity:0}100%{transform:scale(2);opacity:0}}
   .gp.worst-demurrage .dot{background:var(--amber);color:var(--amber)}
   .gp.worst-dispute .dot{background:var(--red);color:var(--red)}
   .gp.worst-review .dot{background:var(--gold);color:var(--gold)}
   .gp.worst-none .dot{background:var(--teal);color:var(--teal)}
-  .gp .pname{display:block;margin-top:5px;font:700 10px var(--sans);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.5);white-space:nowrap;letter-spacing:.2px}
+  .gp .pname{position:absolute;left:var(--label-x,0px);top:calc(9px + var(--label-y,0px));z-index:3;display:block;transform:translateX(-50%);margin:0;padding:3px 6px;border:1px solid rgba(255,255,255,.18);border-radius:6px;
+    background:rgba(5,16,29,.66);font:700 10px var(--sans);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9);
+    white-space:nowrap;letter-spacing:.2px;backdrop-filter:blur(5px)}
+  @media(max-width:620px){.map{aspect-ratio:1/1;min-height:340px}.map-help{display:none}.map-controls{right:10px;bottom:10px}}
 
   /* Detail */
   .back-map{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:9px;padding:8px 14px;font:600 13px var(--sans);color:var(--muted);transition:all .15s;margin-bottom:20px}
@@ -937,23 +953,25 @@
       <main class="stage" id="stage">
         <div id="mapView">
           <div class="map-head">
-            <div><div class="map-title">Fleet map — live world positions</div><div class="map-sub">Live port positions on the world map. Zoom in / out or drag to pan — click any port to open its latest voyage audit.</div></div>
+            <div><div class="map-title">Fleet globe — live world positions</div><div class="map-sub">Drag the globe to rotate, use the mouse wheel to zoom, and click any visible port to open its latest voyage audit.</div></div>
             <div class="legend">
               <span><i style="background:var(--amber)"></i>Demurrage</span>
               <span><i style="background:var(--teal)"></i>No demurrage</span>
               <span><i style="background:var(--faint)"></i>Not run</span>
             </div>
           </div>
-          <div class="map" id="map">
-            <div class="map-canvas" id="mapCanvas">
-              <div class="map-img" id="mapImg"></div>
-              <div class="map-pins" id="mapPins"></div>
+          <div class="map" id="map" role="application" aria-label="Interactive fleet globe. Drag to rotate, scroll to zoom, and click a port to open its voyage." tabindex="0">
+            <canvas class="globe-canvas" id="globeCanvas" aria-hidden="true"></canvas>
+            <div class="map-pins" id="mapPins"></div>
+            <div class="map-help" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V7a2 2 0 0 0-4 0v3"/><path d="M14 10V5a2 2 0 0 0-4 0v5"/><path d="M10 9.5V7a2 2 0 0 0-4 0v6"/><path d="M6 12.5 4.8 11a2 2 0 0 0-3.1 2.5l4.1 5.1A7 7 0 0 0 11.3 21H14a7 7 0 0 0 7-7v-3a2 2 0 0 0-4 0v1"/></svg>
+              Drag to rotate · Scroll to zoom
             </div>
             <div class="map-controls">
               <button class="mz" id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
               <span class="mz-level" id="zoomLevel">100%</span>
               <button class="mz" id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
-              <button class="mz mz-reset" id="zoomReset" title="Reset view">Reset</button>
+              <button class="mz mz-reset" id="zoomReset" title="Reset globe view">Reset</button>
             </div>
           </div>
         </div>
@@ -1164,7 +1182,7 @@ function showFleet(){
     document.getElementById('fleetRunLabel').textContent='Fetching fleet…';
     loadFleet().then(playFleet).catch(()=>{
       document.getElementById('fleetRunLabel').textContent='Fleet unavailable';
-      document.getElementById('traffic').innerHTML=`<div class="idle" style="display:block">Cannot reach the Python backend.<br><br>Start it first:<br><code>cd backend &amp;&amp; python server.py</code></div>`;
+      document.getElementById('traffic').innerHTML=`<div class="idle" style="display:block">Cannot reach the Python backend.<br><br>From the project root, run:<br><code>python -m pip install -r requirements.txt</code><br><code>python backend/server.py</code></div>`;
       toast('Could not load fleet.','err');
     });
   } else {
@@ -1237,107 +1255,265 @@ const PORT_COORDS = {
   "Port of Shenzhen":[22.54,114.06],
   "Port Klang":[3.03,101.45],
 };
-// Zoomable world map built from the uploaded equirectangular texture.
-const WM = { AR: 2400/1174 };
-// Calibration edges — tune these so pins land exactly on the cities in the image.
-const MAP_EDGES = { lngWest: -175, lngEast: 185, latNorth: 75, latSouth: -69 };
-const worldXY = (lat,lng)=>[
-  (lng - MAP_EDGES.lngWest)/(MAP_EDGES.lngEast - MAP_EDGES.lngWest),
-  (MAP_EDGES.latNorth - lat)/(MAP_EDGES.latNorth - MAP_EDGES.latSouth),
-];
 const fmtCoord=([lat,lng])=>`${Math.abs(lat).toFixed(2)}°${lat>=0?'N':'S'} ${Math.abs(lng).toFixed(2)}°${lng>=0?'E':'W'}`;
-const MV = { vw:0, vh:0, cw:0, ch:0, scale:1, tx:0, ty:0, minScale:1, maxScale:10, fitted:false, dragging:false };
+const DEG = Math.PI/180;
+const MV = {
+  width:0, height:0, yaw:-118*DEG, pitch:18*DEG, scale:1,
+  minScale:.72, maxScale:1.8, dragging:false, moved:false,
+  startX:0, startY:0, lastX:0, lastY:0,
+};
+const GL = { gl:null, program:null, texture:null, indexCount:0, ready:false, frame:0 };
 const statusRank = s => s==='demurrage'?2 : 0;
 const PORT_SHORT = {
   "Port of Singapore":"Singapore","Port of Hong Kong":"Hong Kong","Port of Tokyo":"Tokyo",
   "Port of Shanghai":"Shanghai","Port of Busan":"Busan","Port of Kaohsiung":"Kaohsiung",
   "Port of Manila":"Manila","Port of Osaka":"Osaka","Port of Shenzhen":"Shenzhen","Port Klang":"Klang",
 };
-// Hand-tuned fractional nudges applied on top of the projection so each pin sits
-// exactly on its city in the uploaded texture. Signs: +x = right, +y = down.
-const PORT_SHIFT = {
-  "Singapore":{dx:0.02,  dy:-0.01},
-  "Klang":    {dx:0.02,  dy:-0.01},
-  "Manila":   {dx:0.01,  dy:-0.04},
-  "Hong Kong":{dx:0.00,  dy:-0.03},
-  "Shenzhen": {dx:0.01,  dy:-0.03},
-  "Kaohsiung":{dx:0.00,  dy:-0.04},
-  "Shanghai": {dx:-0.01, dy:-0.04},
-  "Busan":    {dx:-0.02, dy:-0.04},
-  "Osaka":    {dx:-0.01, dy:-0.04},
-  "Tokyo":    {dx:-0.02, dy:-0.04},
+// Per-city visual calibration for the supplied Robinson texture. The underlying
+// data and tooltips retain the real coordinates; only the rendered anchor moves.
+const MARKER_CALIBRATION = {
+  "Port of Shenzhen":   {dLat:2.6,dLng:0},
+  "Port of Hong Kong":  {dLat:2.6,dLng:0},
+  "Port of Kaohsiung":  {dLat:2.6,dLng:0},
+  "Port of Shanghai":   {dLat:3.4,dLng:0},
+  "Port of Busan":      {dLat:4.2,dLng:0},
+  "Port of Osaka":      {dLat:4.2,dLng:0},
+  "Port of Tokyo":      {dLat:4.2,dLng:0},
 };
-
+const MARKER_LABEL_LAYOUT = {
+  "Port of Singapore": {x:28,y:8},
+  "Port Klang":        {x:-24,y:-18},
+  "Port of Shenzhen":  {x:-42,y:10},
+  "Port of Hong Kong": {x:-42,y:-28},
+  "Port of Kaohsiung": {x:42,y:-8},
+  "Port of Shanghai":  {x:-38,y:-10},
+  "Port of Busan":     {x:-32,y:-30},
+  "Port of Osaka":     {x:18,y:8},
+  "Port of Tokyo":     {x:38,y:-24},
+};
+function visualMarkerPoint(port,lat,lng){
+  const c=MARKER_CALIBRATION[port]||{dLat:0,dLng:0};
+  return [lat+c.dLat,lng+c.dLng];
+}
+function markerLabelStyle(port){
+  const p=MARKER_LABEL_LAYOUT[port]; if(!p) return '';
+  const lineY=14+p.y, length=Math.hypot(p.x,lineY), angle=Math.atan2(lineY,p.x)*180/Math.PI;
+  return `--label-x:${p.x}px;--label-y:${p.y}px;--leader-length:${length.toFixed(1)}px;--leader-angle:${angle.toFixed(1)}deg`;
+}
 function buildMap(){
   const mapEl = document.getElementById('map'); if(!mapEl) return;
-  const canvas = document.getElementById('mapCanvas'); if(!canvas) return;
-  const vw = mapEl.clientWidth, vh = mapEl.clientHeight;
-  if(!vw || !vh) return;
-  MV.vw = vw; MV.vh = vh;
-  let cw, ch;
-  if(vw/vh >= WM.AR){ ch = vh; cw = vh*WM.AR; } else { cw = vw; ch = vw/WM.AR; }
-  MV.cw = cw; MV.ch = ch;
-  canvas.style.width = cw+'px'; canvas.style.height = ch+'px';
-  if(!MV.fitted){ MV.scale = 1; MV.tx = (vw-cw)/2; MV.ty = (vh-ch)/2; MV.fitted = true; }
-  else if(MV.scale === 1){ MV.tx = (vw-cw)/2; MV.ty = (vh-ch)/2; }
-  applyMapTransform();
+  const canvas = document.getElementById('globeCanvas'); if(!canvas) return;
+  const width = mapEl.clientWidth, height = mapEl.clientHeight;
+  if(!width || !height) return;
+  MV.width = width; MV.height = height;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const pixelWidth = Math.round(width*ratio), pixelHeight = Math.round(height*ratio);
+  if(canvas.width!==pixelWidth || canvas.height!==pixelHeight){ canvas.width=pixelWidth; canvas.height=pixelHeight; }
+  if(!GL.gl) initGlobe();
   renderMapMarkers();
-  wireZoom();
+  wireGlobe();
+  requestGlobeRender();
 }
 
-function applyMapTransform(){
-  const canvas = document.getElementById('mapCanvas'); if(!canvas) return;
-  canvas.style.transform = `translate(${MV.tx}px, ${MV.ty}px) scale(${MV.scale})`;
-  canvas.style.setProperty('--pinScale', (1/MV.scale).toFixed(5));
-  const lvl = document.getElementById('zoomLevel'); if(lvl) lvl.textContent = Math.round(MV.scale*100)+'%';
+function compileGlobeShader(gl,type,source){
+  const shader=gl.createShader(type); gl.shaderSource(shader,source); gl.compileShader(shader);
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader)||'Globe shader failed');
+  return shader;
 }
 
-function zoomAt(f, px, py){
-  const ns = Math.max(MV.minScale, Math.min(MV.maxScale, MV.scale * f));
-  if(ns === MV.scale) return;
-  const cx = (px - MV.tx)/MV.scale, cy = (py - MV.ty)/MV.scale;
-  MV.tx = px - ns*cx; MV.ty = py - ns*cy;
-  MV.scale = ns;
-  applyMapTransform();
+function initGlobe(){
+  const canvas=document.getElementById('globeCanvas'); if(!canvas) return;
+  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});
+  if(!gl){ canvas.style.background="url('images/map.jpg') center/contain no-repeat"; return; }
+  const vertexSource=`
+    attribute vec3 aPosition;
+    attribute vec2 aUv;
+    uniform float uYaw, uPitch, uZoom, uAspect;
+    varying vec2 vUv;
+    varying vec3 vNormal;
+    void main(){
+      float cy=cos(uYaw), sy=sin(uYaw), cp=cos(uPitch), sp=sin(uPitch);
+      vec3 yRot=vec3(cy*aPosition.x+sy*aPosition.z,aPosition.y,-sy*aPosition.x+cy*aPosition.z);
+      vec3 p=vec3(yRot.x,cp*yRot.y-sp*yRot.z,sp*yRot.y+cp*yRot.z);
+      vUv=aUv; vNormal=p;
+      gl_Position=vec4(p.x*uZoom/uAspect,p.y*uZoom,-p.z*.24,1.0);
+    }`;
+  const fragmentSource=`
+    precision mediump float;
+    uniform sampler2D uTexture;
+    varying vec2 vUv;
+    varying vec3 vNormal;
+    void main(){
+      vec3 n=normalize(vNormal);
+      vec3 tex=texture2D(uTexture,vUv).rgb;
+      float diffuse=.72+.28*max(dot(n,normalize(vec3(-.42,.58,1.0))),0.0);
+      float rim=pow(1.0-max(n.z,0.0),2.2);
+      vec3 color=tex*diffuse+vec3(.12,.36,.58)*rim*.32;
+      gl_FragColor=vec4(color,1.0);
+    }`;
+  try{
+    const program=gl.createProgram();
+    gl.attachShader(program,compileGlobeShader(gl,gl.VERTEX_SHADER,vertexSource));
+    gl.attachShader(program,compileGlobeShader(gl,gl.FRAGMENT_SHADER,fragmentSource));
+    gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program)||'Globe program failed');
+    GL.gl=gl; GL.program=program;
+  }catch(e){ console.warn(e); return; }
+
+  const latSteps=64, lonSteps=96, vertices=[], indices=[];
+  for(let iy=0;iy<=latSteps;iy++){
+    const lat=-Math.PI/2+(iy/latSteps)*Math.PI, cl=Math.cos(lat), sl=Math.sin(lat);
+    for(let ix=0;ix<=lonSteps;ix++){
+      const lon=-Math.PI+(ix/lonSteps)*Math.PI*2;
+      vertices.push(cl*Math.sin(lon),sl,cl*Math.cos(lon),ix/lonSteps,1-iy/latSteps);
+    }
+  }
+  for(let iy=0;iy<latSteps;iy++) for(let ix=0;ix<lonSteps;ix++){
+    const a=iy*(lonSteps+1)+ix, b=a+lonSteps+1, c=a+1, d=b+1;
+    indices.push(a,c,b,c,d,b);
+  }
+  const vertexBuffer=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vertexBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+  const indexBuffer=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuffer);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+  const stride=5*4, pos=gl.getAttribLocation(GL.program,'aPosition'), uv=gl.getAttribLocation(GL.program,'aUv');
+  gl.enableVertexAttribArray(pos); gl.vertexAttribPointer(pos,3,gl.FLOAT,false,stride,0);
+  gl.enableVertexAttribArray(uv); gl.vertexAttribPointer(uv,2,gl.FLOAT,false,stride,3*4);
+  GL.vertexBuffer=vertexBuffer; GL.indexBuffer=indexBuffer; GL.indexCount=indices.length;
+  GL.uniforms={
+    yaw:gl.getUniformLocation(GL.program,'uYaw'), pitch:gl.getUniformLocation(GL.program,'uPitch'),
+    zoom:gl.getUniformLocation(GL.program,'uZoom'), aspect:gl.getUniformLocation(GL.program,'uAspect'),
+    texture:gl.getUniformLocation(GL.program,'uTexture'),
+  };
+  GL.texture=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,GL.texture);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([31,105,150,255]));
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
+  GL.ready=true;
+
+  const image=new Image(); image.decoding='async';
+  image.onload=()=>{
+    try{
+      const textureCanvas=reprojectRobinson(image);
+      gl.bindTexture(gl.TEXTURE_2D,GL.texture);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,textureCanvas);
+      requestGlobeRender();
+    }catch(e){ console.warn('Could not prepare globe texture',e); }
+  };
+  image.src='images/map.jpg';
 }
-function zoomBy(f){ zoomAt(f, MV.vw/2, MV.vh/2); }
+
+// The supplied map uses a Robinson projection. Re-sample it once into a
+// latitude/longitude texture so countries align correctly on the sphere.
+function reprojectRobinson(image){
+  const source=document.createElement('canvas'); source.width=image.naturalWidth; source.height=image.naturalHeight;
+  const sourceCtx=source.getContext('2d',{willReadFrequently:true}); sourceCtx.drawImage(image,0,0);
+  const src=sourceCtx.getImageData(0,0,source.width,source.height).data;
+  const out=document.createElement('canvas'); out.width=1536; out.height=768;
+  const outCtx=out.getContext('2d'), frame=outCtx.createImageData(out.width,out.height), dst=frame.data;
+  const xTable=[1,.9986,.9954,.99,.9822,.973,.96,.9427,.9216,.8962,.8679,.835,.7986,.7597,.7186,.6732,.6213,.5722,.5322];
+  const yTable=[0,.062,.124,.186,.248,.31,.372,.434,.4958,.5571,.6176,.6769,.7346,.7903,.8435,.8936,.9394,.9761,1];
+  for(let y=0;y<out.height;y++){
+    const lat=90-(y+.5)/out.height*180, tablePos=Math.abs(lat)/5;
+    const lo=Math.min(17,Math.floor(tablePos)), mix=tablePos-lo;
+    const xCoef=xTable[lo]+(xTable[lo+1]-xTable[lo])*mix;
+    const yCoef=yTable[lo]+(yTable[lo+1]-yTable[lo])*mix;
+    const sy=Math.max(0,Math.min(source.height-1,Math.round((.5-Math.sign(lat)*.5*yCoef)*(source.height-1))));
+    for(let x=0;x<out.width;x++){
+      const sx=Math.max(0,Math.min(source.width-1,Math.round((.5+((x+.5)/out.width-.5)*xCoef)*(source.width-1))));
+      const si=(sy*source.width+sx)*4, di=(y*out.width+x)*4;
+      dst[di]=src[si]; dst[di+1]=src[si+1]; dst[di+2]=src[si+2]; dst[di+3]=255;
+    }
+  }
+  outCtx.putImageData(frame,0,0); return out;
+}
+
+function requestGlobeRender(){
+  if(GL.frame) return;
+  GL.frame=requestAnimationFrame(()=>{ GL.frame=0; renderGlobe(); });
+}
+
+function renderGlobe(){
+  const gl=GL.gl;
+  if(gl && GL.ready && MV.width && MV.height){
+    gl.viewport(0,0,gl.canvas.width,gl.canvas.height);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(GL.program);
+    gl.bindBuffer(gl.ARRAY_BUFFER,GL.vertexBuffer); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,GL.indexBuffer);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,GL.texture);
+    gl.uniform1i(GL.uniforms.texture,0); gl.uniform1f(GL.uniforms.yaw,MV.yaw); gl.uniform1f(GL.uniforms.pitch,MV.pitch);
+    gl.uniform1f(GL.uniforms.zoom,.82*MV.scale); gl.uniform1f(GL.uniforms.aspect,MV.width/MV.height);
+    gl.drawElements(gl.TRIANGLES,GL.indexCount,gl.UNSIGNED_SHORT,0);
+  }
+  updateGlobeMarkers();
+  const lvl=document.getElementById('zoomLevel'); if(lvl) lvl.textContent=Math.round(MV.scale*100)+'%';
+}
+
+function rotatedPoint(lat,lng){
+  const la=lat*DEG, lo=lng*DEG, cl=Math.cos(la);
+  const x=cl*Math.sin(lo), y=Math.sin(la), z=cl*Math.cos(lo);
+  const cy=Math.cos(MV.yaw), sy=Math.sin(MV.yaw), cp=Math.cos(MV.pitch), sp=Math.sin(MV.pitch);
+  const xr=cy*x+sy*z, zr=-sy*x+cy*z;
+  return [xr,cp*y-sp*zr,sp*y+cp*zr];
+}
+
+function updateGlobeMarkers(){
+  const pins=document.getElementById('mapPins'); if(!pins || !MV.width || !MV.height) return;
+  const radius=.82*MV.scale*MV.height/2;
+  pins.querySelectorAll('.gp').forEach(pin=>{
+    const [lat,lng]=visualMarkerPoint(pin.dataset.port,Number(pin.dataset.lat),Number(pin.dataset.lng));
+    const [x,y,z]=rotatedPoint(lat,lng);
+    const visible=z>.025;
+    pin.style.left=(MV.width/2+x*radius)+'px'; pin.style.top=(MV.height/2-y*radius)+'px';
+    pin.style.opacity=visible ? String(Math.min(1,(z-.025)/.16)) : '0';
+    pin.setAttribute('aria-hidden',visible?'false':'true'); pin.tabIndex=visible?0:-1;
+  });
+}
+
+function zoomGlobe(factor){
+  const next=Math.max(MV.minScale,Math.min(MV.maxScale,MV.scale*factor));
+  if(next===MV.scale) return; MV.scale=next; requestGlobeRender();
+}
 
 function zoomReset(){
-  MV.scale = 1;
-  MV.tx = (MV.vw - MV.cw)/2; MV.ty = (MV.vh - MV.ch)/2;
-  applyMapTransform();
+  MV.yaw=-118*DEG; MV.pitch=18*DEG; MV.scale=1; requestGlobeRender();
 }
 
-function wireZoom(){
+function wireGlobe(){
   const mapEl = document.getElementById('map'); if(!mapEl || mapEl.dataset.wired) return;
   mapEl.dataset.wired = '1';
-  document.getElementById('zoomIn').onclick = ()=>zoomBy(1.4);
-  document.getElementById('zoomOut').onclick = ()=>zoomBy(1/1.4);
+  document.getElementById('zoomIn').onclick = ()=>zoomGlobe(1.18);
+  document.getElementById('zoomOut').onclick = ()=>zoomGlobe(1/1.18);
   document.getElementById('zoomReset').onclick = ()=>zoomReset();
-  let px=0, py=0;
-  mapEl.addEventListener('mousedown', e=>{
-    if(e.target.closest('.gp')) return;   // don't pan when clicking a port pin
-    MV.dragging = true; px = e.clientX; py = e.clientY; mapEl.classList.add('dragging');
+  mapEl.addEventListener('pointerdown',e=>{
+    if(e.button!==0 || e.target.closest('.gp,.map-controls')) return;
+    MV.dragging=true; MV.moved=false; MV.startX=MV.lastX=e.clientX; MV.startY=MV.lastY=e.clientY;
+    mapEl.classList.add('dragging'); mapEl.setPointerCapture(e.pointerId);
   });
-  window.addEventListener('mousemove', e=>{
+  mapEl.addEventListener('pointermove',e=>{
     if(!MV.dragging) return;
-    MV.tx += e.clientX - px; MV.ty += e.clientY - py; px = e.clientX; py = e.clientY;
-    applyMapTransform();
+    const dx=e.clientX-MV.lastX, dy=e.clientY-MV.lastY;
+    if(Math.hypot(e.clientX-MV.startX,e.clientY-MV.startY)>3) MV.moved=true;
+    MV.yaw+=dx*.006; MV.pitch=Math.max(-1.35,Math.min(1.35,MV.pitch+dy*.006));
+    MV.lastX=e.clientX; MV.lastY=e.clientY; requestGlobeRender(); e.preventDefault();
   });
-  window.addEventListener('mouseup', ()=>{ MV.dragging = false; mapEl.classList.remove('dragging'); });
+  const release=()=>{ MV.dragging=false; mapEl.classList.remove('dragging'); };
+  mapEl.addEventListener('pointerup',release); mapEl.addEventListener('pointercancel',release);
   mapEl.addEventListener('wheel', e=>{
-    e.preventDefault();
-    const r = mapEl.getBoundingClientRect();
-    zoomAt(e.deltaY < 0 ? 1.12 : 1/1.12, e.clientX - r.left, e.clientY - r.top);
+    e.preventDefault(); zoomGlobe(Math.exp(-e.deltaY*.001));
   }, { passive:false });
-  let t0 = null;
-  mapEl.addEventListener('touchstart', e=>{ if(e.touches.length===1){ t0=e.touches[0]; MV.dragging=true; } }, {passive:true});
-  mapEl.addEventListener('touchmove', e=>{
-    if(!MV.dragging || e.touches.length!==1) return;
-    const t=e.touches[0]; MV.tx += t.clientX-t0.clientX; MV.ty += t.clientY-t0.clientY; t0=t;
-    applyMapTransform();
-  }, {passive:true});
-  mapEl.addEventListener('touchend', ()=>{ MV.dragging=false; mapEl.classList.remove('dragging'); });
+  mapEl.addEventListener('keydown',e=>{
+    const keys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','0']; if(!keys.includes(e.key)) return;
+    e.preventDefault();
+    if(e.key==='ArrowLeft') MV.yaw-=.12; if(e.key==='ArrowRight') MV.yaw+=.12;
+    if(e.key==='ArrowUp') MV.pitch=Math.max(-1.35,MV.pitch-.1); if(e.key==='ArrowDown') MV.pitch=Math.min(1.35,MV.pitch+.1);
+    if(e.key==='+'||e.key==='=') zoomGlobe(1.18); else if(e.key==='-') zoomGlobe(1/1.18); else if(e.key==='0') zoomReset();
+    requestGlobeRender();
+  });
 }
 
 function firstIdOfPort(port){
@@ -1373,16 +1549,14 @@ function renderMapMarkers(){
   });
   let html='';
   agg.forEach((m,name)=>{
-    const [fx,fy] = worldXY(m.lat,m.lng);
-    const sh = PORT_SHIFT[PORT_SHORT[name]||name] || {dx:0,dy:0};
-    const x=((fx + sh.dx)*100).toFixed(3), y=((fy + sh.dy)*100).toFixed(3);
     const cls = m.worst==='unrun' ? '' : ' worst-'+m.worst;
     const sub = m.count ? (m.count+' voyage'+(m.count>1?'s':'')) : 'click to open';
-    html += `<button class="gp${cls}" data-port="${name}" title="${name} · ${fmtCoord([m.lat,m.lng])} · ${sub}" style="left:${x}%;top:${y}%">
+    html += `<button type="button" class="gp${cls}" data-port="${name}" data-lat="${m.lat}" data-lng="${m.lng}" style="${markerLabelStyle(name)}" title="${name} · ${fmtCoord([m.lat,m.lng])} · ${sub}">
       <span class="dot"></span><span class="pname">${PORT_SHORT[name]||name}</span></button>`;
   });
   pins.innerHTML = html;
   pins.querySelectorAll('.gp').forEach(b=>{ b.onclick = ()=>openPort(b.dataset.port); });
+  requestGlobeRender();
 }
 window.addEventListener('resize', ()=>{ if(mapView && mapView.style.display!=='none') buildMap(); });
 
@@ -1838,7 +2012,7 @@ async function boot(){
   }catch(e){
     setNetStatus(false);
     mapView.innerHTML=`<div class="idle" style="display:block">Cannot reach the Python backend (${e.message}).<br><br>
-      Start it first:<br><code>cd backend &amp;&amp; pip install flask &amp;&amp; python server.py</code><br>
+      From the project root, run:<br><code>python -m pip install -r requirements.txt</code><br><code>python backend/server.py</code><br>
       then open <code>http://localhost:8788</code></div>`;
   }
 }

@@ -3,7 +3,7 @@ AnchorClaim backend (Python / Flask).
 Serves the UI and exposes the audit engine over HTTP.
 
 Run:
-  pip install flask
+  python -m pip install -r requirements.txt
   python backend/server.py
   open http://localhost:8788
 """
